@@ -31,7 +31,14 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvn sonar:sonar'
+                    withCredentials([
+                        string(
+                            credentialsId: 'sonar-token',
+                            variable: 'SONAR_TOKEN'
+                        )
+                    ]) {
+                        bat 'mvn sonar:sonar -Dsonar.token=%SONAR_TOKEN%'
+                    }
                 }
             }
         }
@@ -44,8 +51,9 @@ pipeline {
     }
 
     post {
+
         success {
-            echo 'Build, Test and SonarQube Analysis completed successfully!'
+            echo 'Build, tests, SonarQube analysis and packaging completed successfully!'
         }
 
         failure {
