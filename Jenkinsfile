@@ -1,57 +1,48 @@
-<?xml version="1.0" encoding="UTF-8"?>
+pipeline {
 
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    agent any
 
-    <modelVersion>4.0.0</modelVersion>
+    tools {
+        jdk 'JDK 17'
+        maven 'Maven-3.10'
+    }
 
-    <groupId>Devopscie2</groupId>
-    <artifactId>Simplecalculator</artifactId>
-    <version>1.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
+    stages {
 
-    <name>Simple Calculator</name>
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
 
-    <properties>
-        <maven.compiler.release>17</maven.compiler.release>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+        stage('Check Java and Maven') {
+            steps {
+                bat 'java -version'
+                bat 'mvn -version'
+            }
+        }
 
-    <dependencies>
+        stage('Build and Test') {
+            steps {
+                bat 'mvn clean test'
+            }
+        }
 
-        <!-- JUnit 5 -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>5.11.4</version>
-            <scope>test</scope>
-        </dependency>
+        stage('Package') {
+            steps {
+                bat 'mvn package'
+            }
+        }
 
-    </dependencies>
+    }
 
-    <build>
-        <plugins>
+    post {
+        success {
+            echo 'Build and tests completed successfully!'
+        }
 
-            <!-- Compiler -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.1</version>
-                <configuration>
-                    <release>17</release>
-                </configuration>
-            </plugin>
-
-            <!-- JUnit Tests -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.4</version>
-            </plugin>
-
-        </plugins>
-    </build>
-
-</project>
+        failure {
+            echo 'Build failed. Check the console output.'
+        }
+    }
+}
