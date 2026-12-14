@@ -5,26 +5,30 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Build completed successfully'
+                bat 'mvn clean package -DskipTests'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running tests...'
+                bat 'mvn test'
+
+                // INTENTIONAL FAILURE
                 bat 'exit /b 1'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
-                echo 'SonarQube analysis'
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar'
+                }
             }
         }
 
         stage('Docker Build') {
             steps {
-                echo 'Docker build'
+                bat 'docker build -t mobilerechargeapp:latest .'
             }
         }
     }
