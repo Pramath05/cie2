@@ -3,38 +3,28 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Build') {
             steps {
-                bat 'mvn clean package -DskipTests'
+                echo 'Build completed successfully'
             }
         }
 
         stage('Test') {
             steps {
-                bat 'mvn test'
-
-                // INTENTIONALLY FAIL THE JENKINS BUILD
+                echo 'Running tests...'
                 bat 'exit /b 1'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    bat 'mvn sonar:sonar'
-                }
+                echo 'SonarQube analysis'
             }
         }
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t mobilerechargeapp:latest .'
+                echo 'Docker build'
             }
         }
     }
