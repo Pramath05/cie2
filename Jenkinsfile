@@ -45,11 +45,11 @@ pipeline {
 
     post {
         success {
-            echo 'Build, tests and SonarQube analysis completed successfully!'
+            echo 'Build, Test and SonarQube Analysis completed successfully!'
         }
 
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
