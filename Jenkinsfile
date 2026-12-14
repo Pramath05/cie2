@@ -1,11 +1,5 @@
 pipeline {
-
     agent any
-
-    tools {
-        jdk 'JDK 25'
-        maven 'Maven-3.10'
-    }
 
     stages {
 
@@ -15,48 +9,33 @@ pipeline {
             }
         }
 
-        stage('Check Java and Maven') {
+        stage('Build') {
             steps {
-                bat 'java -version'
-                bat 'mvn -version'
+                bat 'mvn clean package -DskipTests'
             }
         }
 
-        stage('Build and Test') {
+        stage('Test') {
             steps {
-                bat 'mvn clean test'
+                bat 'mvn test'
+
+                // INTENTIONALLY FAIL THE JENKINS BUILD
+                bat 'exit /b 1'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    withCredentials([
-                        string(
-                            credentialsId: 'sonar-token',
-                            variable: 'SONAR_TOKEN'
-                        )
-                    ]) {
-                        bat 'mvn sonar:sonar -Dsonar.token=%SONAR_TOKEN%'
-                    }
+                    bat 'mvn sonar:sonar'
                 }
             }
         }
 
-        stage('Package') {
+        stage('Docker Build') {
             steps {
-                bat 'mvn package'
+                bat 'docker build -t mobilerechargeapp:latest .'
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'Build, tests, SonarQube analysis and packaging completed successfully!'
-        }
-
-        failure {
-            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
